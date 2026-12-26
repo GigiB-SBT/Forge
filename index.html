@@ -2786,15 +2786,16 @@ function renderHome(){
         '<button onclick="state.trainSubTab=null;switchTab(\'train\')" class="flex-1 py-2.5 font-label text-[12px] active:scale-95" style="border-radius:10px;background:rgba(255,255,255,0.05);color:#e1e2e7;border:1px solid rgba(255,255,255,0.1)">Catalogo ›</button>'+
       '</div></div>';
   } else if(isRest){
-    training='<div class="p-4 mb-4" style="border-radius:18px;background:#131B27;border:1px solid rgba(122,154,58,0.28)">'+
-      '<div class="flex items-center justify-between"><span class="font-label text-[11px] uppercase tracking-widest px-2.5 py-0.5" style="border-radius:99px;background:rgba(122,154,58,0.18);color:#a3be6b">● Recupero</span>'+
-      '<span class="font-label text-[12px]" style="color:#a3be6b">previsto</span></div>'+
-      '<p class="font-headline text-xl leading-tight mt-2">Oggi recupero attivo</p>'+
-      '<p class="font-label text-[12px] text-gray-400 mt-1">'+(usePlan?'Giorno di scarico nel piano.':sug._fromAI?'Giorno di riposo nel Piano Mix AI.':'Muoviti leggero, se ti va.')+'</p>'+
+    var nxtTxt = (sug._fromAI && typeof smNextWorkoutText==='function') ? smNextWorkoutText() : '';
+    training='<div class="p-4 mb-4" style="border-radius:18px;background:#131B27;border:1px solid rgba(122,154,58,0.32)">'+
+      '<div class="flex items-center justify-between"><span class="font-label text-[11px] uppercase tracking-widest px-2.5 py-0.5" style="border-radius:99px;background:rgba(122,154,58,0.18);color:#a3be6b">● Riposo · '+(sug._fromAI?'Piano Mix AI':usePlan?'Piano':'Oggi')+'</span>'+
+      (sug._fromAI?'<button onclick="openSmartBuilder()" class="font-label text-[12px] text-gray-400 active:scale-95">Cambia giorni ›</button>':'')+'</div>'+
+      '<p class="font-headline text-xl leading-tight mt-2">Oggi riposo (nessuna seduta)</p>'+
+      '<p class="font-label text-[12px] text-gray-400 mt-1">'+(nxtTxt?('Prossima: <span style="color:#e1e2e7">'+escapeHtml(nxtTxt)+'</span>'):usePlan?'Giorno di scarico nel piano.':'Non è un giorno di allenamento.')+'</p>'+
       (forgeOff('walk')?'':(function(){ var wm=(state.externalHistory||[]).filter(function(e){return e._walk&&e.date===todayDMY;}).reduce(function(a,e){return a+(+e.duration||0);},0);
-        return '<div class="flex items-center gap-3 mt-3 px-3 py-2.5" style="border-radius:12px;background:rgba(255,255,255,0.04)">'+
+        return '<div class="flex items-center gap-3 mt-3 px-3 py-2.5" style="border-radius:12px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.12)">'+
           '<span class="material-symbols-outlined" style="color:'+WALK_C+';'+FILL+'">directions_walk</span>'+
-          '<div class="flex-1"><p class="font-headline text-sm leading-tight">Camminata</p><p class="font-label text-[11px] text-gray-400">'+(wm?'fatta oggi · '+wm+' min':'30 minuti a passo svelto')+'</p></div>'+
+          '<div class="flex-1"><p class="font-headline text-sm leading-tight">Camminata <span class="font-label text-[11px] text-gray-400">· facoltativa</span></p><p class="font-label text-[11px] text-gray-400">'+(wm?'fatta oggi · '+wm+' min':'Extra di recupero (non obbligatoria nel piano)')+'</p></div>'+
           (wm?'<span class="material-symbols-outlined" style="color:'+WALK_C+';'+FILL+'">check_circle</span>':'<button onclick="walkStart(30)" class="px-3 py-1.5 font-label text-[12px] active:scale-95" style="border-radius:99px;background:'+WALK_C+'22;color:'+WALK_C+'">Inizia</button>')+'</div>'; })())+
     '</div>';
   } else {
@@ -13662,8 +13663,10 @@ var SM_STATE = (function(){
     targetMin: 20,
     weeks: 4,
     activeWeek: 0,
+    selectedDays: [0,1,3,4,6],
     slots: {leo:3, ls:1, jt:0, ss:1, smoov:0, tm:0, kb:0},
     planWeeks: null,
+    dirty: false,
     prompt: '',
     loadingAI: false,
     aiError: ''
@@ -13766,7 +13769,13 @@ function smBuildWeek(weekIdx, prevUsed){
   var spreadMap = {
     1:[0], 2:[0,3], 3:[0,2,4], 4:[0,1,3,5], 5:[0,1,3,4,6], 6:[0,1,2,3,4,5], 7:[0,1,2,3,4,5,6]
   };
-  var idxs = spreadMap[ordered.length] || [];
+  var sel = Array.isArray(SM_STATE.selectedDays) && SM_STATE.selectedDays.length ? SM_STATE.selectedDays.slice().sort(function(a,b){return a-b;}) : (spreadMap[ordered.length]||[]);
+  // Se l'utente ha scelto N giorni ma ha M workout: usa esattamente i giorni scelti (e taglia o estende se diversi)
+  var idxs = sel.slice(0, ordered.length);
+  if(idxs.length < ordered.length){
+    for(var fi=0; fi<7 && idxs.length<ordered.length; fi++){ if(idxs.indexOf(fi)<0) idxs.push(fi); }
+    idxs.sort(function(a,b){return a-b;});
+  }
   var weekDays = [];
   for(var d=0; d<7; d++){
     var pos = idxs.indexOf(d);
@@ -13805,6 +13814,7 @@ function smGenerateLocal(skipRender){
   }
   SM_STATE.planWeeks = weeks;
   SM_STATE.aiError = '';
+  SM_STATE.dirty = true;
   smSave();
   if(!skipRender) render();
 }
@@ -13872,6 +13882,11 @@ function smActivatePlan(silent){
   };
   FORGE_AI_RESULT = aiPayload;
   safeStoreSet('forge-ai-result', aiPayload);
+  // Allinea i giorni di allenamento del profilo (0=Dom..6=Sab) ai giorni effettivi del piano
+  var dMap = {'Domenica':0,'Lunedì':1,'Martedì':2,'Mercoledì':3,'Giovedì':4,'Venerdì':5,'Sabato':6};
+  var activeJsDays = aiPayload.piano_settimana.map(function(d){ return dMap[d.giorno]; }).filter(function(x){ return x!==undefined; });
+  if(activeJsDays.length){ FORGE_PROFILE.trainingDays = activeJsDays; saveForgeProfile(); }
+  SM_STATE.dirty = false;
   smSave();
   if(!silent){
     showToast('✅ Piano Mix AI attivato in Oggi!','ok',2600);
@@ -13882,6 +13897,37 @@ function smActivatePlan(silent){
 function smSetGoal(id){ SM_STATE.goal = id; smGenerateLocal(); }
 function smSetMin(v){ SM_STATE.targetMin = +v || 20; smGenerateLocal(); }
 function smSetWeek(i){ SM_STATE.activeWeek = i; smSave(); render(); }
+function smToggleDay(di){
+  if(!Array.isArray(SM_STATE.selectedDays)) SM_STATE.selectedDays = [0,1,3,4,6];
+  var idx = SM_STATE.selectedDays.indexOf(di);
+  if(idx>=0){
+    if(SM_STATE.selectedDays.length<=1){ showToast('Lascia almeno 1 giorno attivo','err',1800); return; }
+    SM_STATE.selectedDays.splice(idx,1);
+  } else {
+    SM_STATE.selectedDays.push(di);
+    SM_STATE.selectedDays.sort(function(a,b){return a-b;});
+  }
+  smGenerateLocal();
+}
+function smDeactivatePlan(){
+  FORGE_AI_RESULT = null;
+  try{ localStorage.removeItem('forge-ai-result'); }catch(e){}
+  SM_STATE.dirty = false;
+  smSave();
+  showToast('Piano Mix AI disattivato','ok',2000);
+  render();
+}
+function smNextWorkoutText(){
+  if(!FORGE_AI_RESULT || !FORGE_AI_RESULT.piano_settimana || !FORGE_AI_RESULT.piano_settimana.length) return '';
+  var gi=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  var todayIdx = new Date().getDay();
+  for(var off=1; off<=7; off++){
+    var name = gi[(todayIdx+off)%7];
+    var hit = FORGE_AI_RESULT.piano_settimana.find(function(x){ return x.giorno===name; });
+    if(hit) return (off===1?'Domani':name)+': '+(hit.label||hit.workout);
+  }
+  return '';
+}
 function smAdjSlot(srcId, delta){
   var cur = +SM_STATE.slots[srcId]||0;
   var next = Math.max(0, Math.min(6, cur + delta));
@@ -13976,9 +14022,15 @@ function openSmartBuilder(){
 
 function smHomeBannerHTML(){
   var active = FORGE_AI_RESULT && FORGE_AI_RESULT._smartMix;
-  return '<button onclick="openSmartBuilder()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 mb-4 text-left active:scale-[0.99]" style="border-radius:12px;background:rgba(167,139,250,0.09);border:1px solid rgba(167,139,250,0.28)">'+
-    '<span class="material-symbols-outlined flex-shrink-0" style="font-size:18px;color:#a78bfa">auto_awesome</span>'+
-    '<span class="flex-1 min-w-0 font-label text-[12px] text-gray-200 truncate">'+(active?('Piano Mix AI · '+escapeHtml(FORGE_AI_RESULT.settimana||'')+' · '+escapeHtml((FORGE_AI_RESULT.obiettivi||[])[0]||'')):'Crea Piano Mix AI · Coach & KB')+'</span>'+
+  if(!active){
+    return '<button onclick="openSmartBuilder()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 mb-4 text-left active:scale-[0.99]" style="border-radius:12px;background:rgba(167,139,250,0.09);border:1px solid rgba(167,139,250,0.28)">'+
+      '<span class="material-symbols-outlined flex-shrink-0" style="font-size:18px;color:#a78bfa">auto_awesome</span>'+
+      '<span class="flex-1 min-w-0 font-label text-[12px] text-gray-200 truncate">Crea Piano Mix AI · Coach & KB</span>'+
+      '<span class="material-symbols-outlined text-gray-400" style="font-size:18px">chevron_right</span></button>';
+  }
+  return '<button onclick="openSmartBuilder()" class="w-full flex items-center gap-2 px-3.5 py-2.5 mb-4 text-left active:scale-[0.99]" style="border-radius:12px;background:rgba(200,241,105,0.08);border:1px solid rgba(200,241,105,0.3)">'+
+    '<span class="font-label text-[11px] px-2 py-0.5 flex-shrink-0" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700">● ATTIVO</span>'+
+    '<span class="flex-1 min-w-0 font-label text-[12px] text-gray-200 truncate">Piano Mix AI · '+escapeHtml(FORGE_AI_RESULT.settimana||'')+' · '+escapeHtml((FORGE_AI_RESULT.obiettivi||[])[0]||'')+'</span>'+
     '<span class="material-symbols-outlined text-gray-400" style="font-size:18px">chevron_right</span></button>';
 }
 
@@ -14016,6 +14068,30 @@ function renderSmartBuilder(){
         '<span class="font-label text-[11px] px-2.5 py-1" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+SM_STATE.weeks+' sett.</span>'+
       '</div>'+
 
+      (function(){
+        var isAct = !!(FORGE_AI_RESULT && FORGE_AI_RESULT._smartMix);
+        if(isAct && !SM_STATE.dirty){
+          return '<div class="flex items-center gap-2 px-3.5 py-2.5 mb-4" style="border-radius:12px;background:rgba(200,241,105,0.1);border:1px solid rgba(200,241,105,0.35)">'+
+            '<span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700">● ATTIVO</span>'+
+            '<span class="flex-1 font-label text-[12px] text-gray-200 truncate">Attivo in Oggi · '+escapeHtml(FORGE_AI_RESULT.settimana||'')+'</span>'+
+            '<button onclick="smDeactivatePlan()" class="font-label text-[12px] text-gray-400 underline active:scale-95">Disattiva</button></div>';
+        }
+        if(isAct && SM_STATE.dirty){
+          return '<div class="flex items-center gap-2 px-3.5 py-2.5 mb-4" style="border-radius:12px;background:rgba(245,185,113,0.12);border:1px solid rgba(245,185,113,0.4)">'+
+            '<span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:#f5b971;color:#0A0E14;font-weight:700">● MODIFICHE</span>'+
+            '<span class="flex-1 font-label text-[12px] text-gray-200 truncate">Premi «Attiva Piano» per aggiornare Oggi</span></div>';
+        }
+        return '<div class="flex items-center gap-2 px-3.5 py-2.5 mb-4" style="border-radius:12px;background:#131B27;border:1px solid rgba(255,255,255,0.08)">'+
+          '<span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.1);color:#cbd5e1">○ NON ATTIVO</span>'+
+          '<span class="flex-1 font-label text-[12px] text-gray-400 truncate">Configura e premi «Attiva Piano»</span></div>';
+      })()+
+      '<p class="font-label text-[11px] uppercase tracking-widest text-gray-400 mb-2">Giorni in cui vuoi allenarti</p>'+
+      '<div class="flex gap-1.5 mb-4">'+
+        SM_DAYS_SHORT.map(function(lbl,di){
+          var sel = (Array.isArray(SM_STATE.selectedDays)?SM_STATE.selectedDays:[0,1,3,4,6]).indexOf(di)>=0;
+          return '<button onclick="smToggleDay('+di+')" class="flex-1 py-2.5 font-label text-[12px] active:scale-95" style="border-radius:10px;border:1px solid '+(sel?'#c8f169':'rgba(255,255,255,0.1)')+';background:'+(sel?'#c8f169':'#131B27')+';color:'+(sel?'#0A0E14':'#9aa3b2')+';font-weight:'+(sel?700:500)+'">'+lbl+'</button>';
+        }).join('')+
+      '</div>'+
       '<p class="font-label text-[11px] uppercase tracking-widest text-gray-400 mb-2">Preset rapidi</p>'+
       '<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">'+
         SM_PRESETS.map(function(p){
@@ -14098,8 +14174,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v129";
+var APP_VERSION = "v130";
 var APP_CHANGELOG = [
+  {v:"v130", data:"26/12/2026", items:[
+    "Piano Mix AI: ora scegli esattamente in quali giorni della settimana (Lun–Dom) allenarti",
+    "Stato cristallino del piano: badge ● ATTIVO / ● MODIFICHE / ○ NON ATTIVO e bottone Disattiva sia nel builder che in Oggi",
+    "Giorni di riposo in Oggi: ora mostrano chiaramente il prossimo allenamento e segnalano che la Camminata è un extra facoltativo (non una seduta imposta dal piano)"
+  ]},
   {v:"v129", data:"26/12/2026", items:[
     "Restyling completo di Oggi fedele al nuovo design: pill streak in alto, strip circolare 7 giorni con lime attivo, card arrotondate Mattino / Allenamento / Sera e barra di pill rapide orizzontali",
     "Nuova bottom bar traslucida arrotondata con stato attivo in lime elettrico",
