@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#090C0F"/>
 <meta name="description" content="FORGE — Kettlebell & Density Training"/>
 <link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiIHJ4PSIzNiIgZmlsbD0iIzBBMEUxNCIvPjxyZWN0IHg9IjU2IiB5PSI0NCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjEwNCIgZmlsbD0iI2M4ZjE2OSIvPjxwb2x5Z29uIHBvaW50cz0iNzAsOTYgMTMwLDUyIDEzMCw2OCA4OCw5NiAxMzAsMTI0IDEzMCwxNDAiIGZpbGw9IiNjOGYxNjkiLz48L3N2Zz4="/>
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiMwOTBDMEYiLz48cmVjdCB4PSIyNCIgeT0iMjQiIHdpZHRoPSI0NjQiIGhlaWdodD0iNDY0IiBmaWxsPSIjMEYxNDE5Ii8+PHJlY3QgeD0iMTQwIiB5PSIxMDAiIHdpZHRoPSIzOCIgaGVpZ2h0PSIzMTIiIGZpbGw9IiNmZmI2OTMiLz48cG9seWdvbiBwb2ludHM9IjE3OCwyNTYgMzUwLDExMiAzNTAsMTc2IDIzMCwyNTYgMzUwLDMzNiAzNTAsNDAwIiBmaWxsPSIjZmZiNjkzIi8+PHJlY3QgeD0iMTQwIiB5PSIzODgiIHdpZHRoPSIyMjAiIGhlaWdodD0iNiIgZmlsbD0iI2ZmYjY5MyIgb3BhY2l0eT0iMC40Ii8+PHRleHQgeD0iMjU2IiB5PSI0NzYiIGZvbnQtZmFtaWx5PSJCZWJhcyBOZXVlLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTIiIGZpbGw9IiNmZmI2OTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGxldHRlci1zcGFjaW5nPSIxNiI+Rk9SR0U8L3RleHQ+PC9zdmc+"/>
 <title>FORGE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -7018,7 +7019,7 @@ function saveLmDurationMemory(m){
 function startLmWorkout(id){
   unlockAudio();
   requestWakeLock();
-  state.lm={id:id, phase:"playing", startTime:Date.now(),
+  state.lm={id:id, phase:"playing", returnTab:(state.tab==="home"?"home":"train"), startTime:Date.now(),
     logForm:{feeling:null,hrAvg:"",notes:"",duration:""}};
   state.tab="lm-workout";
   render();
@@ -7075,9 +7076,10 @@ function lmSaveDone(){
 
 function lmExit(){
   releaseWakeLock();
+  var ret=(state.lm&&state.lm.returnTab)||"train";
   state.lm=null;
-  state.tab="train";
-  state.trainSubTab="lm";
+  state.tab=ret;
+  if(ret==="train") state.trainSubTab="lm";
   render();
 }
 
@@ -13829,6 +13831,7 @@ function smSwapToday(){
     if(dIdx>=0){
       smSwapDay(SM_STATE.activeWeek||0, dIdx);
       smActivatePlan(true);
+      render();
       return;
     }
   }
@@ -13969,7 +13972,7 @@ function smHomeBannerHTML(){
   var active = FORGE_AI_RESULT && FORGE_AI_RESULT._smartMix;
   return '<button onclick="openSmartBuilder()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 mb-4 text-left active:scale-[0.99]" style="border-radius:12px;background:rgba(167,139,250,0.09);border:1px solid rgba(167,139,250,0.28)">'+
     '<span class="material-symbols-outlined flex-shrink-0" style="font-size:18px;color:#a78bfa">auto_awesome</span>'+
-    '<span class="flex-1 min-w-0 font-label text-[12px] text-gray-200 truncate">'+(active?('Piano Mix AI · '+escapeHtml(FORGE_AI_RESULT.settimana||'')+' · '+escapeHtml((FORGE_AI_RESULT.obiettivi||[])[0]||'')):'Crea il tuo Piano Mix AI (LeoMoves + KB + Mobilità)')+'</span>'+
+    '<span class="flex-1 min-w-0 font-label text-[12px] text-gray-200 truncate">'+(active?('Piano Mix AI · '+escapeHtml(FORGE_AI_RESULT.settimana||'')+' · '+escapeHtml((FORGE_AI_RESULT.obiettivi||[])[0]||'')):'Crea Piano Mix AI · Coach & KB')+'</span>'+
     '<span class="material-symbols-outlined text-gray-400" style="font-size:18px">chevron_right</span></button>';
 }
 
@@ -14003,7 +14006,7 @@ function renderSmartBuilder(){
     '<main class="px-5 pt-3 pb-24">'+
       '<div class="flex items-center gap-3 mb-4">'+
         '<button onclick="goHome()" class="w-9 h-9 rounded-full flex items-center justify-center" style="background:rgba(255,255,255,0.06)"><span class="material-symbols-outlined text-gray-300" style="font-size:20px">arrow_back</span></button>'+
-        '<div class="flex-1 min-w-0"><h1 class="font-headline text-2xl leading-none flex items-center gap-1.5">Generatore Piano AI <span class="material-symbols-outlined" style="font-size:20px;color:#a78bfa">auto_awesome</span></h1></div>'+
+        '<div class="flex-1 min-w-0"><h1 class="font-headline text-xl leading-none flex items-center gap-1.5 whitespace-nowrap">Piano Mix AI <span class="material-symbols-outlined" style="font-size:19px;color:#a78bfa">auto_awesome</span></h1></div>'+
         '<span class="font-label text-[11px] px-2.5 py-1" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+SM_STATE.weeks+' sett.</span>'+
       '</div>'+
 
