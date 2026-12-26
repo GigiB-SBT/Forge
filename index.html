@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -14,7 +14,7 @@
 <title>FORGE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="forge-theme">
@@ -33,8 +33,7 @@ var FT_DARK={
   "#090c0f":"#0a0e14","#080c0f":"#0a0e14","#0d0d0f":"#0b0f16","#0c1017":"#111823","#0b0e12":"#0c111a",
   "#0f1419":"#131b27","#10161d":"#121a26","#11161d":"#141c29","#131a22":"#162030","#191c1f":"#172030",
   "#1d2023":"#1a2333","#272a2e":"#212c3f","#323538":"#2a3446","#1e2a35":"#1b2638","#5a4136":"#3a4a63",
-  "#ffb693":"#c8f169","#50dad1":"#6cc5f0","#00aba2":"#3a9fd6","#43a047":"#a78bfa","#e9c176":"#f5b971","#7dd3fc":"#93c5fd",
-  "#5a4136":"#3a4a63"
+  "#ffb693":"#c8f169","#50dad1":"#6cc5f0","#00aba2":"#3a9fd6","#43a047":"#a78bfa","#e9c176":"#f5b971","#7dd3fc":"#93c5fd"
 };
 var FT_DARK_RGB={"90,65,54":"96,112,140"};   // bordi caldi → freddi
 var FT_LIGHT={
@@ -304,7 +303,7 @@ try{ if(FORGE_THEME_PREF==='auto'&&window.matchMedia) matchMedia('(prefers-color
 .kdp-amrap-bar{display:flex;justify-content:space-between;align-items:center;margin:0 20px;padding:12px 16px;background:rgba(122,154,58,.08);border:1px solid rgba(122,154,58,.2);border-radius:4px}
 .kdp-rnd-lbl{font-size:9px;letter-spacing:.2em;color:#64748b;text-transform:uppercase}
 .kdp-rnd-val{font-family:'DM Sans',sans-serif;font-size:40px;color:#7A9A3A;line-height:1}
-.kdp-plus-btn{background:#7A9A3A;color:#0D0D0F;border:none;border-radius:4px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:18px;letter-spacing:.1em;cursor:pointer;active:scale-95}
+.kdp-plus-btn{background:#7A9A3A;color:#0D0D0F;border:none;border-radius:4px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:18px;letter-spacing:.1em;cursor:pointer;transition:transform .12s}.kdp-plus-btn:active{transform:scale(0.95)}
 .kdp-amrap-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
 .kdp-amrap-item.cur{background:rgba(122,154,58,.08)}
 .kdp-amrap-item.done .kdp-ai-chk{background:#7A9A3A;border-color:#7A9A3A;color:#0D0D0F}
@@ -341,15 +340,18 @@ try{ if(FORGE_THEME_PREF==='auto'&&window.matchMedia) matchMedia('(prefers-color
 <script>
 // ── AUDIO ENGINE ───────────────────────────────────────────────────────────────
 let audioCtx=null,audioUnlocked=false;
-function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended"){try{audioCtx.resume();}catch(e){}}return audioCtx;}
+function escapeHtml(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function safeStoreSet(k,v){try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v));return true;}catch(e){try{showToast("⚠️ Spazio memoria esaurito","err",3200);}catch(_){}return false;}}
 // ── TOAST NOTIFICATION ────────────────────────────────────────────────────────
 let _toastTimer=null;
 function showToast(msg, color="#F0F4F8", duration=2800){
   let el=document.getElementById('sound-hint');
   if(!el) return;
   if(_toastTimer) clearTimeout(_toastTimer);
+  const isHex=typeof color==="string"&&/^#[0-9a-fA-F]{3,8}$/.test(color)&&color.toUpperCase()!=="#F0F4F8";
   el.style.background=color==="ok"?"#00796B":color==="err"?"#B71C1C":"#1E2A35";
-  el.style.color="#F0F4F8";
+  el.style.color=isHex?color:"#F0F4F8";
   el.textContent=msg;
   el.classList.add('show');
   _toastTimer=setTimeout(()=>{ el.classList.remove('show'); },duration);
@@ -934,7 +936,7 @@ function dayLabel(){return["Lun","Mar","Mer","Gio","Ven","Sab","Dom"][(new Date(
   }catch(e){}
 })();
 
-function saveHistory(){localStorage.setItem("kb-history-v2",JSON.stringify(state.history));}
+function saveHistory(){safeStoreSet("kb-history-v2",state.history);}
 
 // ── RECOVERY: sessione 13 maggio 2026 ────────────────────────────
 (function(){
@@ -1032,18 +1034,17 @@ function saveManualLog(){
   }catch(e){}
 })();
 
-function saveExternalHistory(){localStorage.setItem("kb-external-history",JSON.stringify(state.externalHistory));}
-function saveHealthHistory(){localStorage.setItem("kb-health-history",JSON.stringify(state.healthHistory));}
-function saveBreathHistory(){localStorage.setItem("kb-breath-history",JSON.stringify(state.breathHistory));}
-function saveBoltHistory(){localStorage.setItem("kb-bolt-history",JSON.stringify(state.boltHistory));}
+function saveExternalHistory(){safeStoreSet("kb-external-history",state.externalHistory);}
+function saveHealthHistory(){safeStoreSet("kb-health-history",state.healthHistory);}
+function saveBreathHistory(){safeStoreSet("kb-breath-history",state.breathHistory);}
+function saveBoltHistory(){safeStoreSet("kb-bolt-history",state.boltHistory);}
 function saveBreathStartDate(){
   if(state.breathStartDate) localStorage.setItem("kb-breath-start-date",state.breathStartDate);
 }
-function saveHealthProfile(){localStorage.setItem("kb-health-profile",JSON.stringify(state.healthProfile));}
-function saveExternalHistory(){localStorage.setItem("kb-external-history",JSON.stringify(state.externalHistory));}
-function saveAxeHistory(){localStorage.setItem("kb-axe-history",JSON.stringify(state.axeHistory));}
-function saveAxeProgress(){localStorage.setItem("kb-axe-progress",JSON.stringify(state.axeProgress));}
-function saveActiveProgram(){localStorage.setItem("kb-active-program",JSON.stringify(state.activeProgram));}
+function saveHealthProfile(){safeStoreSet("kb-health-profile",state.healthProfile);}
+function saveAxeHistory(){safeStoreSet("kb-axe-history",state.axeHistory);}
+function saveAxeProgress(){safeStoreSet("kb-axe-progress",state.axeProgress);}
+function saveActiveProgram(){safeStoreSet("kb-active-program",state.activeProgram);}
 function dayColor(k){return DAYS[k]?.color||"#FF5722";}
 
 function ringHTML(total,remaining,color,countdown=false){
@@ -3294,7 +3295,7 @@ function renderLog(){
             <div class="flex flex-wrap gap-1.5">${Object.keys(h.reps).map(k=>`<span class="font-label text-[9px] px-2 py-1" style="border:1px solid rgba(67,160,71,0.35);color:#43A047">${k} · ${h.reps[k]}</span>`).join("")}</div>
           </div>`:''}
           <div><label class="font-label text-[8px] uppercase tracking-widest text-gray-500 block mb-1">Note</label>
-          <input class="log-input w-full" type="text" placeholder="Note..." value="${h.notes||''}" onchange="editEntryField('${editKey}','notes',this.value)"/></div>
+          <input class="log-input w-full" type="text" placeholder="Note..." value="${escapeHtml(h.notes||'')}" onchange="editEntryField('${editKey}','notes',this.value)"/></div>
           <button onclick="closeEdit()" class="w-full py-3 font-headline text-lg tracking-widest" style="background:linear-gradient(135deg,#50dad1,#00aba2);color:#000">✓ CHIUDI</button>
         </div>`:"";
         return `<div class="flex items-center gap-4 p-4 bg-surface-container ghost-border hover:bg-surface-container-high transition-colors group" style="border-left:2px solid ${col}">
@@ -3311,7 +3312,7 @@ function renderLog(){
               ${h.weights&&weightsSummary(h.weights)?`<span class="font-label text-[9px] uppercase" style="color:#e9c176">🏋 ${weightsSummary(h.weights)}</span>`:''}
               ${h.reps&&Object.keys(h.reps).length?`<span class="font-label text-[9px] uppercase" style="color:#43A047">🔁 ${h.rounds||1} round</span>`:''}
             </div>
-            ${h.notes?`<p class="font-label text-[10px] italic text-gray-600 mt-1">"${h.notes}"</p>`:''}
+            ${h.notes?`<p class="font-label text-[10px] italic text-gray-600 mt-1">"${escapeHtml(h.notes)}"</p>`:''}
             ${editBlock}
           </div>
           <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
@@ -9060,7 +9061,7 @@ function planToggle(key){state.plan[key]=!state.plan[key];savePlan();render();}
 function planSetPhase(n){state.plan.ringsPhase=n;state.plan.ringsWorkout=1;savePlan();render();}
 function planSetRingsW(n){state.plan.ringsWorkout=n;savePlan();render();}
 function planToggleDay(d){state.plan.activeDays[d]=!state.plan.activeDays[d];savePlan();render();}
-function savePlan(){localStorage.setItem("kb-plan",JSON.stringify(state.plan));}
+function savePlan(){safeStoreSet("kb-plan",state.plan);}
 
 // Ripristina plan da localStorage all'avvio (aggiunto in init)
 (function(){const saved=localStorage.getItem("kb-plan");if(saved)try{state.plan={...state.plan,...JSON.parse(saved)};}catch(e){}})();
@@ -10299,7 +10300,7 @@ function forgeShowTrans(title, sub, cb){
   ov.classList.add('show');
   // beep leggero
   try{
-    var ctx = new(window.AudioContext||window.webkitAudioContext)();
+    var ctx = getAudioCtx();
     var o = ctx.createOscillator(); var g = ctx.createGain();
     o.connect(g); g.connect(ctx.destination);
     o.type='sine'; o.frequency.value=330;
@@ -10316,7 +10317,7 @@ function forgeShowTrans(title, sub, cb){
     } else {
       document.getElementById('forge-trans-count').textContent = n;
       try{
-        var ctx2 = new(window.AudioContext||window.webkitAudioContext)();
+        var ctx2 = getAudioCtx();
         var o2=ctx2.createOscillator(); var g2=ctx2.createGain();
         o2.connect(g2); g2.connect(ctx2.destination);
         o2.type='sine'; o2.frequency.value=330;
@@ -10364,7 +10365,7 @@ function finStart(){
         clearInterval(FIN_TID); FIN_TID=null;
         releaseWakeLock();
         // beep fine
-        try{var ctx=new(window.AudioContext||window.webkitAudioContext)();
+        try{var ctx=getAudioCtx();
           [523,659,784].forEach(function(f,i){
             var o=ctx.createOscillator(),g=ctx.createGain();
             o.connect(g);g.connect(ctx.destination);
@@ -10809,7 +10810,7 @@ function renderMorning(){
         '<h2 class="font-headline text-2xl mb-2">Piano AI non importato</h2>'+
         '<p class="font-label text-xs text-gray-500 mb-6">Esporta i tuoi dati, incollali su Claude o ChatGPT e importa il piano generato</p>'+
         '<div class="flex gap-2">'+
-          '<button onclick="forgeExportWeek()" class="flex-1 py-3 font-headline text-base tracking-widest active:scale-95" style="border:1px solid rgba(139,92,246,0.4);color:#8b5cf6">⬇ Esporta dati</button>'+
+          '<button onclick="forgeExportWeekly()" class="flex-1 py-3 font-headline text-base tracking-widest active:scale-95" style="border:1px solid rgba(139,92,246,0.4);color:#8b5cf6">⬇ Esporta dati</button>'+
           '<button onclick="forgeImportAI()" class="flex-1 py-3 font-headline text-base tracking-widest active:scale-95" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.4);color:#8b5cf6">⬆ Importa piano</button>'+
         '</div>'+
       '</div>';
@@ -10904,7 +10905,7 @@ function mrTick(){
     var sd=document.getElementById('mr-side'); if(sd&&ex.side){ sd.textContent='⇄ Ora l\'altro lato'; sd.style.opacity='1'; }
   }
   if(remaining<=3&&remaining>0){
-    try{var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    try{var ctx=getAudioCtx();
       var o=ctx.createOscillator(),g=ctx.createGain();
       o.connect(g);g.connect(ctx.destination);
       o.type='sine';o.frequency.value=660;
@@ -10932,7 +10933,7 @@ function mrTick(){
       return;
     }
     // Beep cambio esercizio
-    try{var ctx2=new(window.AudioContext||window.webkitAudioContext)();
+    try{var ctx2=getAudioCtx();
       [440,550].forEach(function(f,i){
         var o2=ctx2.createOscillator(),g2=ctx2.createGain();
         o2.connect(g2);g2.connect(ctx2.destination);
@@ -11543,7 +11544,7 @@ function dpuStartEmom(){
     }
     // Beep ultimi 3 secondi
     if(remaining<=3&&remaining>0){
-      try{var ctx=new(window.AudioContext||window.webkitAudioContext)();
+      try{var ctx=getAudioCtx();
         var o=ctx.createOscillator(),g=ctx.createGain();
         o.connect(g);g.connect(ctx.destination);
         o.type='sine';o.frequency.value=660;
@@ -11556,7 +11557,7 @@ function dpuStartEmom(){
       DPU_STATE.sec=0;
       DPU_STATE.repsLog.push(DPU_STATE.repsPerMin);
       if('vibrate'in navigator)navigator.vibrate([150,50,150]);
-      try{var ctx2=new(window.AudioContext||window.webkitAudioContext)();
+      try{var ctx2=getAudioCtx();
         [440,550].forEach(function(f,i){var o2=ctx2.createOscillator(),g2=ctx2.createGain();
           o2.connect(g2);g2.connect(ctx2.destination);o2.type='sine';o2.frequency.value=f;
           g2.gain.setValueAtTime(0.2,ctx2.currentTime+i*0.15);
@@ -12187,23 +12188,7 @@ function renderMorningSuggestion(){
   return h;
 }
 
-// ── Recovery AXE Snatch 02/06/2026 ──────────────────────────────
-(function(){
-  try{
-    var already=(state.externalHistory||[]).some(function(e){
-      return e._axe && e.date==='02/06/2026';
-    });
-    if(!already){
-      if(!state.externalHistory) state.externalHistory=[];
-      state.externalHistory.unshift({
-        type:'AXE — Snatch', date:'02/06/2026', duration:20,
-        notes:'15 set · 4 reps/braccio',
-        _src:'ext', _axe:true
-      });
-      saveExternalHistory();
-    }
-  }catch(e){}
-})();
+// (recovery AXE duplicata rimossa in v128)
 
 // ── MANUAL LOG ───────────────────────────────────────────────────
 var MANUAL_FORM = {
@@ -12318,7 +12303,7 @@ function renderManualLogForm(){
     +'<input class="log-input w-full" type="number" placeholder="20" value="'+(MANUAL_FORM.duration||'')+'" oninput="manualLogSet(\'duration\',this.value)" inputmode="numeric"/></div>'
     +'</div>'
     +'<div class="mb-3"><label class="font-label text-[8px] uppercase tracking-widest text-gray-500 block mb-1">NOTE</label>'
-    +'<input class="log-input w-full" type="text" placeholder="es. 15 set · 4 reps/braccio" value="'+MANUAL_FORM.notes+'" oninput="manualLogSet(\'notes\',this.value)"/></div>'
+    +'<input class="log-input w-full" type="text" placeholder="es. 15 set · 4 reps/braccio" value="'+escapeHtml(MANUAL_FORM.notes)+'" oninput="manualLogSet(\'notes\',this.value)"/></div>'
     +'<div class="mb-4"><p class="font-label text-[8px] uppercase tracking-widest text-gray-500 mb-2">SENSAZIONE</p>'
     +'<div class="flex gap-2">'+feelOpts+'</div></div>'
     +'<div class="flex gap-2">'
@@ -12327,37 +12312,7 @@ function renderManualLogForm(){
     +'</div></div>';
 }
 
-function openManualLog(){
-  state.showManualLog = !state.showManualLog;
-  if(state.showManualLog){
-    state.manualEntry = {
-      type:'', date:'', duration:'', notes:'', feeling:null
-    };
-  }
-  render();
-}
-
-function saveManualLog(){
-  var e = state.manualEntry||{};
-  if(!e.type||!e.date){ alert('Inserisci almeno tipo e data'); return; }
-  // Valida data formato GG/MM/AAAA
-  if(!/^\d{2}\/\d{2}\/\d{4}$/.test(e.date)){ alert('Data in formato GG/MM/AAAA'); return; }
-  if(!state.externalHistory) state.externalHistory=[];
-  state.externalHistory.unshift({
-    type: e.type,
-    date: e.date,
-    duration: Number(e.duration)||0,
-    notes: e.notes||'',
-    feeling: e.feeling||null,
-    _src: 'ext',
-    _manual: true,
-    _walk: e.type==='Camminata'
-  });
-  try{localStorage.setItem('kb-external-history',JSON.stringify(state.externalHistory));}catch(e2){}
-  state.showManualLog = false;
-  state.manualEntry = null;
-  render();
-}
+// (override duplicati openManualLog/saveManualLog rimossi in v128: resta la versione con categorie e toast)
 
 // ── Badge Amazfit ─────────────────────────────────────────────────
 function amazfitBadge(mode){
@@ -12731,7 +12686,7 @@ function singleExTick(){
   if(s.remaining<=0){
     clearInterval(s.tid); s.tid=null;
     try{
-      var ctx = new (window.AudioContext||window.webkitAudioContext)();
+      var ctx = getAudioCtx();
       var o = ctx.createOscillator(); var g = ctx.createGain();
       o.connect(g); g.connect(ctx.destination);
       o.frequency.value=660; g.gain.value=0.3;
@@ -13996,7 +13951,7 @@ function render(){
 // ── ACTIONS ───────────────────────────────────────────────────────────────────
 // ── WAKE LOCK ─────────────────────────────────────────────────────────────────
 let wakeLock=null;
-const WORKOUT_TABS=new Set(['workout','bp-workout','bw-workout','breath-session','bolt-test','lm-detail','lm-workout','k30-chipper','walk','cycle','pu-test','pu-session','rope-run','yoga-run','axe-workout','kdp-workout','extra-detail','axe-setup','morning-go','wim-hof','dpu-workout']);
+const WORKOUT_TABS=new Set(['workout','bp-workout','bw-workout','breath-session','bolt-test','lm-workout','k30-chipper','walk','pu-test','pu-session','rope-run','yoga-run','axe-workout','kdp-workout','morning-go','wim-hof','dpu-workout','flow-workout','finisher','core7-workout','single-ex']);
 async function requestWakeLock(){
   try{
     if('wakeLock' in navigator){
@@ -14592,7 +14547,7 @@ function exportJSON(){
     aiResult:FORGE_AI_RESULT,
     // progressi dei programmi (macrociclo, yoga, corda, 50 piegamenti, badge...) salvati in chiavi a parte
     extras:(function(){ var o={}, skip=['kb-history-v2','kb-external-history','kb-health-history','kb-health-profile','kb-breath-history','kb-bolt-history','kb-breath-start-date','kb-axe-history','kb-axe-progress','kb-active-program','kb-walk','kb-prana-pending'];
-      try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('kb-')===0&&skip.indexOf(k)<0) o[k]=localStorage.getItem(k); } }catch(e){}
+      try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&((k.indexOf('kb-')===0&&skip.indexOf(k)<0)||k==='kdp26v2'||k==='dpu-next-rounds'||k==='forge-smart-mix')) o[k]=localStorage.getItem(k); } }catch(e){}
       return o; })(),
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -14693,7 +14648,7 @@ function importJSON(){
           }
         }
         if(data.extras&&typeof data.extras==='object') Object.keys(data.extras).forEach(function(k){
-          if(k.indexOf('kb-')===0&&(!merge||localStorage.getItem(k)==null)) try{ localStorage.setItem(k,data.extras[k]); }catch(e){}
+          if((k.indexOf('kb-')===0||k==='kdp26v2'||k==='dpu-next-rounds'||k==='forge-smart-mix')&&(!merge||localStorage.getItem(k)==null)) safeStoreSet(k,data.extras[k]);
         });
         saveHistory();
         saveExternalHistory();
