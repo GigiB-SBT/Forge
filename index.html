@@ -2806,19 +2806,33 @@ function renderHome(){
          sug.action?'<button onclick="'+forgeStartDirect(sug.action)+'" class="font-label text-[13px] mt-2 active:scale-95" style="min-height:40px;color:#7A9A3A">Vuoi allenarti lo stesso? '+sug.title+' ›</button>':'')+
       '</div></div>';
   } else {
+    var hasYtHero=!!(sug.videoId);
+    var heroThumb=hasYtHero?(
+      '<div onclick="'+forgeStartDirect(sug.action)+'" class="relative flex-shrink-0 cursor-pointer overflow-hidden" style="width:116px;height:82px;border-radius:10px;background:#000;border:1px solid rgba(255,255,255,0.08)">'+
+        '<img src="https://i.ytimg.com/vi/'+sug.videoId+'/mqdefault.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;opacity:.92"/>'+
+        '<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(0,0,0,0.22)"><span class="w-9 h-9 rounded-full flex items-center justify-center" style="background:rgba(10,14,20,0.72);border:1px solid rgba(255,255,255,0.35)"><span class="material-symbols-outlined" style="font-size:20px;color:#fff;'+FILL+'">play_arrow</span></span></span>'+
+        (sug.min?'<span class="font-label text-[11px] px-1.5 py-0.5 absolute" style="right:4px;top:4px;border-radius:4px;background:rgba(0,0,0,0.78);color:#fff">'+sug.min+'\'</span>':'')+
+      '</div>'):'';
     training='<div class="relative mb-5">'+node('now',tCol)+
-      '<div class="p-4" style="border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+tCol+';background:linear-gradient(135deg,'+tCol+'1f,#0C1017 70%)">'+
-        '<div class="flex items-center justify-between gap-2"><p class="font-label text-[11px] uppercase tracking-widest" style="color:'+tCol+'">'+(sug._fromPlan?'Dal piano · '+sug.typeLabel:sug._fromAI?'Dal piano AI':'Suggerito')+'</p>'+
-          (sug._fromPlan?'<button onclick="state.trainSubTab=null;state.trainView=\'plan\';switchTab(\'train\')" class="font-label text-[12px] text-gray-400 active:scale-95" style="min-height:32px">Settimana ›</button>':
-           sug._fromAI?'<button onclick="goAiPlan()" class="font-label text-[12px] text-gray-400 active:scale-95" style="min-height:32px">Piano ›</button>':'')+'</div>'+
-        '<p class="font-headline text-2xl leading-tight mt-1">'+sug.title+'</p>'+
-        (sug.reason?'<p class="font-label text-[12px] text-gray-400 mt-1 leading-snug">'+String(sug.reason).replace(/^📋 Piano AI · ?/,'')+'</p>':'')+
+      '<div class="p-4" style="border-radius:14px;border:1px solid rgba(255,255,255,0.08);border-left:3px solid '+tCol+';background:linear-gradient(135deg,'+tCol+'18,#131B27 72%)">'+
+        '<div class="flex items-center justify-between gap-2 mb-1.5">'+
+          '<span class="font-label text-[11px] uppercase tracking-widest px-2 py-0.5" style="border-radius:99px;background:'+tCol+'22;color:'+tCol+'">'+(sug._fromPlan?'Dal piano · '+sug.typeLabel:sug._fromAI?'Piano Mix AI':'Suggerito')+'</span>'+
+          (sug._fromPlan?'<button onclick="state.trainSubTab=null;state.trainView=\'plan\';switchTab(\'train\')" class="font-label text-[12px] text-gray-400 active:scale-95" style="min-height:28px">Settimana ›</button>':
+           sug._fromAI?'<button onclick="openSmartBuilder()" class="font-label text-[12px] text-gray-400 active:scale-95" style="min-height:28px">Modifica mix ›</button>':'')+'</div>'+
+        '<div class="flex items-start gap-3">'+
+          '<div class="flex-1 min-w-0">'+
+            '<p class="font-headline text-xl leading-tight">'+escapeHtml(sug.title)+'</p>'+
+            ((sug.coachName||sug.level)?'<p class="font-label text-[12px] mt-1" style="color:'+tCol+'">'+escapeHtml([sug.coachName?'Follow Along':null,sug.focus,sug.level].filter(Boolean).join(' · '))+'</p>':'')+
+            (sug.reason?'<p class="font-label text-[12px] text-gray-400 mt-1 leading-snug">'+escapeHtml(String(sug.reason).replace(/^📋 Piano AI · ?/,''))+'</p>':'')+
+          '</div>'+
+          heroThumb+
+        '</div>'+
         (planKind?'<p class="font-label text-[12px] mt-2 leading-snug flex gap-1.5" style="color:#e9c176"><span class="material-symbols-outlined" style="font-size:16px">trending_down</span><span>'+planKind+'</span></p>':'')+
         (note?'<p class="font-label text-[12px] mt-2 leading-snug flex gap-1.5" style="color:#e9c176"><span class="material-symbols-outlined" style="font-size:16px">info</span><span>'+note+'</span></p>':'')+
-        '<div class="flex gap-2 mt-3">'+
-          '<button onclick="'+forgeStartDirect(sug.action)+'" class="flex-1 flex items-center justify-center gap-1.5 font-headline text-lg active:scale-95" style="min-height:48px;background:linear-gradient(135deg,'+tCol+','+tCol+'bb);color:#000">'+
+        '<div class="flex gap-2 mt-3.5">'+
+          '<button onclick="'+forgeStartDirect(sug.action)+'" class="flex-1 flex items-center justify-center gap-1.5 font-headline text-base active:scale-95" style="min-height:46px;border-radius:10px;background:'+tCol+';color:#000">'+
             '<span class="material-symbols-outlined" style="'+FILL+'">play_arrow</span>Inizia</button>'+
-          '<button onclick="'+(sug._fromPlan?'macroSwapToday()':'state.trainSubTab=null;switchTab(\'train\')')+'" class="flex items-center justify-center gap-1 px-4 font-label text-[13px] active:scale-95" style="min-height:48px;border:1px solid '+tCol+'77;color:'+tCol+'">'+
+          '<button onclick="'+(sug._fromPlan?'macroSwapToday()':sug._fromAI?'smSwapToday()':'state.trainSubTab=null;switchTab(\'train\')')+'" class="flex items-center justify-center gap-1 px-4 font-label text-[13px] active:scale-95" style="min-height:46px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);color:#e1e2e7;background:rgba(255,255,255,0.04)">'+
             '<span class="material-symbols-outlined" style="font-size:18px">swap_horiz</span>Cambia</button>'+
         '</div>'+
       '</div></div>';
@@ -2838,7 +2852,7 @@ function renderHome(){
     ['air','BOLT','#7dd3fc','boltOpenScreen()'],
     ['monitor_heart','Salute','#ffb4ab',"switchTab('log');state.logSub='salute';render()"],
     ['flag','Piano','#50dad1',"state.trainSubTab=null;state.trainView='plan';switchTab('train')"],
-    ['auto_awesome','Piano AI','#8b5cf6','goAiPlan()'],
+    ['auto_awesome','Mix AI','#a78bfa','openSmartBuilder()'],
     ['bolt','Finisher','#e9c176',"state.finisherReturnTab='home';finStart()"],
     ['query_stats','Stats','#ffb693',"switchTab('log');state.logSub='stats';render()"]
   ];
@@ -2856,6 +2870,7 @@ function renderHome(){
       (usePlan?'<button onclick="state.trainSubTab=null;state.trainView=\'plan\';switchTab(\'train\')" class="flex items-center gap-1.5 mb-4 font-label text-[12px] active:scale-95" style="min-height:32px;color:'+mt.block.color+'">'+
         '<span class="material-symbols-outlined" style="font-size:16px">flag</span>Settimana '+mt.week+' di 12 · '+mt.block.name+(mt.info.kind==='scarico'?' · scarico':mt.info.kind==='test'?' · test':'')+'</button>':'')+
       weekCard+
+      smHomeBannerHTML()+
       shortcuts+
       awHomeStrip()+
       (forgeOff('pu50')?'':puHomeCard())+
@@ -7091,6 +7106,7 @@ function renderLmDetail(){
       '<button onclick="lmRequestFullscreen()" class="w-full py-2.5 font-label text-[11px] uppercase tracking-widest text-gray-500 flex items-center justify-center gap-1.5" style="border:1px solid rgba(90,65,54,0.3);border-top:none">'+
         '<span class="material-symbols-outlined text-base">fullscreen</span> Schermo intero'+
       '</button>'+
+      vcAiQueueHTML(w.id)+
       '<button onclick="startLmWorkout(\''+w.id+'\')"'+
         ' class="w-full py-5 font-headline text-xl tracking-widest flex justify-between items-center px-6 active:scale-95 transition-transform"'+
         ' style="background:linear-gradient(135deg,'+w.color+','+w.color+'99);color:#000">'+
@@ -11850,10 +11866,16 @@ function aiWorkoutToAction(workoutName){
     if(d&&d>=1&&d<=30){ var kid='K30-D'+String(d).padStart(2,'0'); if(has(kid)) return det(kid,'🔔','#facc15'); }
     return tab('k30','🔔','#facc15');
   }
-  // LeoMoves: "LeoMoves 2", "LM2"
-  var vcM=n.match(/strength side|smoov|tom merrick|merrick|charlie follows|tom peto|video coach/);
+  // Exact LM/LMLS/LMJT/LMY id support (usato dal Generatore Piano Mix AI)
+  var exactId=n.match(/\b(lmy\d+|lmls\d+|lmjt\d+|lmss\d+|lmsm\d+|lmtm\d+|lmtp\d+|lmcf\d+|lm[1-4])\b/);
+  if(exactId){
+    var ew=getLmById(exactId[1].toUpperCase());
+    if(ew) return {action:"openLmDetail('"+ew.id+"');",icon:'🎥',color:ew.color||'#22c55e',videoId:ew.ytId||null,lmId:ew.id};
+  }
+  // LeoMoves & altri coach (inclusi Lebe Stark e Juice & Toya)
+  var vcM=n.match(/strength side|smoov|tom merrick|merrick|charlie follows|tom peto|lebe stark|juice\s*(?:&|e)\s*toya|video coach/);
   if(vcM&&vcM[0]!=='video coach'){
-    var vcid=/strength/.test(vcM[0])?'ss':/smoov/.test(vcM[0])?'smoov':/merrick/.test(vcM[0])?'tm':'altri', vrest=n.replace(vcM[0],''), vhit=null;
+    var vcid=/strength/.test(vcM[0])?'ss':/smoov/.test(vcM[0])?'smoov':/merrick/.test(vcM[0])?'tm':/lebe/.test(vcM[0])?'ls':/juice/.test(vcM[0])?'jt':'altri', vrest=n.replace(vcM[0],''), vhit=null;
     LM_WORKOUTS.forEach(function(l){ if(!vhit&&vcCoachId(l)===vcid&&l.ai&&new RegExp(l.ai).test(vrest)) vhit=l; });
     if(vhit) return {action:"openLmDetail('"+vhit.id+"');",icon:'🎥',color:vcCoach(vcid).color};
     return {action:"state.vcCoach='"+vcid+"';state.trainSubTab='lm';switchTab('train');",icon:'🎥',color:vcCoach(vcid).color};
@@ -11936,13 +11958,20 @@ function getWorkoutSuggestionRaw(){
       return normG(w.giorno)===oggiNome;
     })[0];
     if(wOggi){
-      var map=aiWorkoutToAction(wOggi.workout);
+      var lmDirect=wOggi.lmId?getLmById(wOggi.lmId):null;
+      var map=lmDirect?{action:"openLmDetail('"+lmDirect.id+"');",icon:'🎥',color:lmDirect.color||'#22c55e',videoId:lmDirect.ytId||null,lmId:lmDirect.id}:aiWorkoutToAction(wOggi.workout);
       return {
-        title:wOggi.workout,
+        title:wOggi.label||wOggi.workout,
         icon:map.icon,
         color:map.color,
         reason:'📋 Piano AI · '+(wOggi.intensita||'')+(wOggi.motivo?' — '+wOggi.motivo:''),
         action:map.action,
+        videoId:map.videoId||wOggi.videoId||null,
+        lmId:map.lmId||wOggi.lmId||null,
+        coachName:lmDirect?vcAuthor(lmDirect):(wOggi.coachName||null),
+        min:lmDirect?lmDirect.min:(wOggi.min||null),
+        level:lmDirect?lmDirect.level:(wOggi.level||null),
+        focus:lmDirect?lmDirect.focus:(wOggi.focus||null),
         _fromAI:true,
         _rest:!map.action
       };
@@ -13579,10 +13608,497 @@ function renderFlowWorkout(){
 
 
 // ══════════════════════════════════════════════════════════════════
+// SMART MIX AI BUILDER — Generatore Programmi Follow-Along & KB (v128)
+// ══════════════════════════════════════════════════════════════════
+var SM_KEY = 'forge-smart-mix';
+var SM_GEMINI_KEY = 'forge-gemini-key';
+var SM_DAYS_IT = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+var SM_DAYS_SHORT = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+
+var SM_GOALS = [
+  {id:'mobilita',     label:'Mobilità & Flow',   icon:'self_improvement', color:'#22c55e', desc:'Agilità, movimenti primali e fluidità'},
+  {id:'forza',        label:'Forza',             icon:'fitness_center',   color:'#ffb693', desc:'Kettlebell e forza a corpo libero'},
+  {id:'fiato',        label:'Fiato & Resistenza',icon:'bolt',             color:'#50dad1', desc:'Intervalli, conditioning e continuità'},
+  {id:'dimagrimento', label:'Dimagrimento',      icon:'local_fire_department', color:'#f5b971', desc:'Densità metabolica e alta costanza'},
+  {id:'ibrido',       label:'Ibrido',            icon:'hub',              color:'#a78bfa', desc:'Mix bilanciato KB, Flow e Mobilità'}
+];
+
+var SM_SOURCES = [
+  {id:'leo',   label:'LeoMoves',       color:'#22c55e', hint:'Corpo libero & Flow'},
+  {id:'ls',    label:'Lebe Stark',     color:'#fb923c', hint:'Kettlebell follow-along'},
+  {id:'jt',    label:'Juice & Toya',   color:'#f43f5e', hint:'KB forza & HIIT'},
+  {id:'ss',    label:'Strength Side',  color:'#f59e0b', hint:'Movimento animale 10\''},
+  {id:'smoov', label:'smoov Movement', color:'#38bdf8', hint:'Primal flow'},
+  {id:'tm',    label:'Tom Merrick',    color:'#a78bfa', hint:'Mobilità & recupero'},
+  {id:'kb',    label:'KB FORGE',       color:'#c8f169', hint:'A/B/C, Complex, Flow'}
+];
+
+var SM_PRESETS = [
+  {id:'leo3_kb', label:'3× Leo 20\' + KB + Mobilità', goal:'mobilita', days:5, targetMin:20, slots:{leo:3, ls:1, jt:0, ss:0, smoov:0, tm:1, kb:0}},
+  {id:'bw_only', label:'Solo Corpo Libero',           goal:'mobilita', days:5, targetMin:20, slots:{leo:3, ls:0, jt:0, ss:1, smoov:1, tm:0, kb:0}},
+  {id:'hybrid',  label:'Hybrid KB + Flow',            goal:'ibrido',   days:5, targetMin:20, slots:{leo:2, ls:1, jt:0, ss:0, smoov:1, tm:0, kb:1}},
+  {id:'gentle',  label:'Principiante Dolce',          goal:'mobilita', days:4, targetMin:15, slots:{leo:2, ls:1, jt:0, ss:0, smoov:0, tm:1, kb:0}}
+];
+
+var SM_STATE = (function(){
+  try{
+    var s = localStorage.getItem(SM_KEY);
+    if(s){
+      var p = JSON.parse(s);
+      if(p && p.slots) return p;
+    }
+  }catch(e){}
+  return {
+    goal: 'mobilita',
+    days: 5,
+    targetMin: 20,
+    weeks: 4,
+    activeWeek: 0,
+    slots: {leo:3, ls:1, jt:0, ss:1, smoov:0, tm:0, kb:0},
+    planWeeks: null,
+    prompt: '',
+    loadingAI: false,
+    aiError: ''
+  };
+})();
+
+function smSave(){ safeStoreSet(SM_KEY, SM_STATE); }
+
+function smSlotSum(){
+  var tot=0;
+  Object.keys(SM_STATE.slots||{}).forEach(function(k){ tot += (+SM_STATE.slots[k]||0); });
+  return tot;
+}
+
+function smIntensityOfVideo(w){
+  if(w.mc==='mobilita' || w.tipo==='mobilita') return 1;
+  if(w.mc==='intervalli' || /hiit|tabata|avanzat|conditioning/i.test((w.label||'')+' '+(w.focus||''))) return 3;
+  return 2;
+}
+
+function smCandidatesForSource(srcId, targetMin, goal, excludeIds, isDeload){
+  if(srcId==='kb'){
+    var kbs = [
+      {id:'KB-A', label:'KB FORGE · Giorno A', workout:'Giorno A', coach:'kb', coachName:'FORGE KB', min:25, intensity:2, level:'Intermedio', focus:'Forza full body', color:'#c8f169', videoId:null, lmId:null},
+      {id:'KB-B', label:'KB FORGE · Giorno B', workout:'Giorno B', coach:'kb', coachName:'FORGE KB', min:25, intensity:2, level:'Intermedio', focus:'Hinge & press', color:'#c8f169', videoId:null, lmId:null},
+      {id:'KB-C', label:'KB FORGE · Giorno C', workout:'Giorno C', coach:'kb', coachName:'FORGE KB', min:25, intensity:3, level:'Intermedio', focus:'Squat & conditioning', color:'#c8f169', videoId:null, lmId:null},
+      {id:'FL1',  label:'FORGE · Flow Continuo', workout:'Flow', coach:'kb', coachName:'FORGE Flow', min:18, intensity:2, level:'Tutti i livelli', focus:'Flow kettlebell', color:'#50dad1', videoId:null, lmId:null}
+    ];
+    if(isDeload) return [kbs[3], kbs[0]];
+    return goal==='forza' ? [kbs[0], kbs[1], kbs[2], kbs[3]] : [kbs[3], kbs[0], kbs[2], kbs[1]];
+  }
+  var list = (LM_WORKOUTS||[]).filter(function(w){
+    return w.ytId && vcCoachId(w)===srcId && !forgeOff('lm') && !forgeOff('vc-'+srcId);
+  });
+  if(!list.length){
+    list = (LM_WORKOUTS||[]).filter(function(w){ return w.ytId && vcCoachId(w)===srcId; });
+  }
+  var scored = list.map(function(w){
+    var min = w.min || 20;
+    var diff = Math.abs(min - (isDeload ? Math.max(10, targetMin-5) : targetMin));
+    var doneCnt = lmDoneList(w.id).length;
+    var inten = smIntensityOfVideo(w);
+    var score = diff * 2 + doneCnt * 6;
+    if(excludeIds && excludeIds.indexOf(w.id)>=0) score += 100;
+    if(isDeload && inten===3) score += 35;
+    if(isDeload && inten===1) score -= 12;
+    if(goal==='mobilita' && (w.tipo==='mobilita' || w.mc==='mobilita')) score -= 8;
+    if(goal==='forza' && (w.tipo==='forza' || w.mc==='forza')) score -= 8;
+    if((goal==='fiato' || goal==='dimagrimento') && (w.mc==='intervalli' || w.tipo==='flow')) score -= 6;
+    return {
+      w:w,
+      score:score,
+      item:{
+        id:w.id,
+        lmId:w.id,
+        videoId:w.ytId,
+        label:vcAuthor(w)+' · '+w.label,
+        workout:w.id+' · '+vcAuthor(w)+' · '+w.label,
+        coach:srcId,
+        coachName:vcAuthor(w),
+        min:min,
+        intensity:inten,
+        level:w.level||'Tutti i livelli',
+        focus:w.focus||'',
+        color:w.color||vcCoach(srcId).color
+      }
+    };
+  }).sort(function(a,b){ return a.score - b.score; });
+  return scored.map(function(x){ return x.item; });
+}
+
+function smBuildWeek(weekIdx, prevUsed){
+  var isDeload = (weekIdx === (SM_STATE.weeks-1) && SM_STATE.weeks>=4);
+  var targetMin = SM_STATE.targetMin + (weekIdx===2 ? 5 : 0);
+  var pool = [];
+  var used = prevUsed ? prevUsed.slice() : [];
+  Object.keys(SM_STATE.slots||{}).forEach(function(srcId){
+    var count = +SM_STATE.slots[srcId]||0;
+    for(var c=0;c<count;c++){
+      var cands = smCandidatesForSource(srcId, targetMin, SM_STATE.goal, used, isDeload);
+      if(cands.length){
+        var pick = cands[0];
+        pool.push(pick);
+        used.push(pick.id);
+      }
+    }
+  });
+  pool = pool.slice(0, 7);
+  var hard = pool.filter(function(x){ return x.intensity===3; });
+  var med  = pool.filter(function(x){ return x.intensity===2; });
+  var easy = pool.filter(function(x){ return x.intensity===1; });
+  var ordered = [];
+  while(hard.length || med.length || easy.length){
+    var lastInt = ordered.length ? ordered[ordered.length-1].intensity : 0;
+    if(hard.length && lastInt!==3) ordered.push(hard.shift());
+    else if(med.length) ordered.push(med.shift());
+    else if(easy.length) ordered.push(easy.shift());
+    else if(hard.length) ordered.push(hard.shift());
+  }
+  var spreadMap = {
+    1:[0], 2:[0,3], 3:[0,2,4], 4:[0,1,3,5], 5:[0,1,3,4,6], 6:[0,1,2,3,4,5], 7:[0,1,2,3,4,5,6]
+  };
+  var idxs = spreadMap[ordered.length] || [];
+  var weekDays = [];
+  for(var d=0; d<7; d++){
+    var pos = idxs.indexOf(d);
+    if(pos>=0){
+      var it = ordered[pos];
+      var intenLbl = it.intensity===3?'Alta':it.intensity===1?'Leggera':'Media';
+      weekDays.push(Object.assign({}, it, {
+        giorno: SM_DAYS_IT[d],
+        intensita: intenLbl + (isDeload?' · scarico':''),
+        motivo: (isDeload?'Settimana di scarico · ':'') + (it.focus || 'Follow along'),
+        _isRest: false
+      }));
+    } else {
+      weekDays.push({
+        giorno: SM_DAYS_IT[d],
+        label: 'Riposo / recupero attivo',
+        workout: 'Riposo',
+        intensita: 'Recupero',
+        motivo: 'Camminata leggera o mobilità serale',
+        _isRest: true,
+        color: '#64748b'
+      });
+    }
+  }
+  return {days:weekDays, isDeload:isDeload, used:used};
+}
+
+function smGenerateLocal(skipRender){
+  var weeks = [];
+  var used = [];
+  for(var w=0; w<(SM_STATE.weeks||4); w++){
+    var built = smBuildWeek(w, used);
+    weeks.push(built);
+    used = built.used;
+    if(used.length > 18) used = used.slice(-8);
+  }
+  SM_STATE.planWeeks = weeks;
+  SM_STATE.aiError = '';
+  smSave();
+  if(!skipRender) render();
+}
+
+function smSwapDay(weekIdx, dayIdx){
+  if(!SM_STATE.planWeeks || !SM_STATE.planWeeks[weekIdx]) return;
+  var cur = SM_STATE.planWeeks[weekIdx].days[dayIdx];
+  if(!cur || cur._isRest) return;
+  var used = SM_STATE.planWeeks[weekIdx].days.map(function(x){ return x.id; }).filter(Boolean);
+  var cands = smCandidatesForSource(cur.coach, SM_STATE.targetMin, SM_STATE.goal, used, SM_STATE.planWeeks[weekIdx].isDeload);
+  var pick = cands.find(function(x){ return x.id !== cur.id; }) || cands[0];
+  if(!pick){ showToast('Nessuna alternativa disponibile','err'); return; }
+  SM_STATE.planWeeks[weekIdx].days[dayIdx] = Object.assign({}, pick, {
+    giorno: cur.giorno,
+    intensita: (pick.intensity===3?'Alta':pick.intensity===1?'Leggera':'Media') + (SM_STATE.planWeeks[weekIdx].isDeload?' · scarico':''),
+    motivo: 'Sostituito · ' + (pick.focus || 'Follow along'),
+    _isRest: false
+  });
+  smSave();
+  showToast('↻ Sostituito con '+pick.label,'ok',1800);
+  render();
+}
+
+function smSwapToday(){
+  var gi=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  var todayName = gi[new Date().getDay()];
+  if(SM_STATE.planWeeks && SM_STATE.planWeeks[SM_STATE.activeWeek||0]){
+    var wk = SM_STATE.planWeeks[SM_STATE.activeWeek||0];
+    var dIdx = wk.days.findIndex(function(d){ return d.giorno===todayName; });
+    if(dIdx>=0){
+      smSwapDay(SM_STATE.activeWeek||0, dIdx);
+      smActivatePlan(true);
+      return;
+    }
+  }
+  state.trainSubTab=null; switchTab('train');
+}
+
+function smActivatePlan(silent){
+  if(!SM_STATE.planWeeks || !SM_STATE.planWeeks.length) smGenerateLocal(true);
+  var wIdx = Math.min(SM_STATE.activeWeek||0, SM_STATE.planWeeks.length-1);
+  var wk = SM_STATE.planWeeks[wIdx];
+  var goalObj = SM_GOALS.find(function(g){ return g.id===SM_STATE.goal; }) || SM_GOALS[0];
+  var aiPayload = {
+    _smartMix: true,
+    obiettivi: [goalObj.label],
+    settimana: 'Sett. '+(wIdx+1)+' di '+SM_STATE.weeks,
+    note_coach: 'Piano Mix AI ('+goalObj.label+' · '+SM_STATE.targetMin+'\'/seduta). Usa Cambia per sostituire un giorno.',
+    piano_settimana: wk.days.filter(function(d){ return !d._isRest; }).map(function(d){
+      return {
+        giorno: d.giorno,
+        workout: d.workout,
+        label: d.label,
+        lmId: d.lmId || null,
+        videoId: d.videoId || null,
+        coachName: d.coachName || null,
+        min: d.min || null,
+        level: d.level || null,
+        focus: d.focus || null,
+        intensita: d.intensita,
+        motivo: d.motivo
+      };
+    })
+  };
+  FORGE_AI_RESULT = aiPayload;
+  safeStoreSet('forge-ai-result', aiPayload);
+  smSave();
+  if(!silent){
+    showToast('✅ Piano Mix AI attivato in Oggi!','ok',2600);
+    goHome();
+  }
+}
+
+function smSetGoal(id){ SM_STATE.goal = id; smGenerateLocal(); }
+function smSetMin(v){ SM_STATE.targetMin = +v || 20; smGenerateLocal(); }
+function smSetWeek(i){ SM_STATE.activeWeek = i; smSave(); render(); }
+function smAdjSlot(srcId, delta){
+  var cur = +SM_STATE.slots[srcId]||0;
+  var next = Math.max(0, Math.min(6, cur + delta));
+  if(next===cur) return;
+  if(delta>0 && smSlotSum()>=7){ showToast('Massimo 7 sedute a settimana','err',1800); return; }
+  SM_STATE.slots[srcId] = next;
+  SM_STATE.days = smSlotSum();
+  smGenerateLocal();
+}
+function smApplyPreset(pid){
+  var p = SM_PRESETS.find(function(x){ return x.id===pid; });
+  if(!p) return;
+  SM_STATE.goal = p.goal;
+  SM_STATE.days = p.days;
+  SM_STATE.targetMin = p.targetMin;
+  SM_STATE.slots = Object.assign({}, p.slots);
+  SM_STATE.activeWeek = 0;
+  smGenerateLocal();
+  showToast('Preset applicato: '+p.label,'ok',1800);
+}
+function smSetPrompt(v){ SM_STATE.prompt = v; smSave(); }
+function smSaveGeminiKey(v){
+  var clean = (v||'').trim();
+  if(clean) safeStoreSet(SM_GEMINI_KEY, clean);
+  else try{ localStorage.removeItem(SM_GEMINI_KEY); }catch(e){}
+  showToast(clean?'🔑 API Key salvata localmente':'API Key rimossa','ok',1800);
+}
+
+async function smGenerateWithGemini(){
+  var key = '';
+  try{ key = localStorage.getItem(SM_GEMINI_KEY)||''; }catch(e){}
+  if(!key){
+    showToast('Inserisci la tua Gemini API Key oppure usa Genera locale','err',3000);
+    return;
+  }
+  SM_STATE.loadingAI = true; SM_STATE.aiError = ''; render();
+  try{
+    var catalog = (LM_WORKOUTS||[]).filter(function(w){ return w.ytId; }).map(function(w){
+      return {id:w.id, coach:vcCoachId(w), label:w.label, min:w.min||20, level:w.level, tipo:w.tipo||w.mc||'flow', focus:w.focus};
+    });
+    var promptText =
+      "Sei un coach di allenamento. Crea un piano settimanale JSON rispettando ESATTAMENTE la richiesta dell'utente e usando SOLO gli ID nel catalogo fornito.\n"+
+      "Richiesta utente: "+(SM_STATE.prompt||("Obiettivo "+SM_STATE.goal+", circa "+SM_STATE.targetMin+" min a seduta, mix "+JSON.stringify(SM_STATE.slots)))+"\n"+
+      "Catalogo: "+JSON.stringify(catalog)+"\n"+
+      "Rispondi SOLO con JSON valido nel formato: {\"note_coach\":\"...\",\"days\":[{\"giorno\":\"Lunedì\",\"id\":\"LMY25\",\"motivo\":\"...\"}]} (solo i giorni di allenamento, senza markdown).";
+    var resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key), {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({contents:[{parts:[{text:promptText}]}],generationConfig:{responseMimeType:"application/json"}})
+    });
+    if(!resp.ok) throw new Error("HTTP "+resp.status);
+    var data = await resp.json();
+    var raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+    var parsed = JSON.parse(raw);
+    if(!parsed || !Array.isArray(parsed.days)) throw new Error("JSON non valido");
+    var byDay = {};
+    parsed.days.forEach(function(d){
+      var w = getLmById(d.id);
+      if(!w) return;
+      byDay[d.giorno] = {
+        id:w.id, lmId:w.id, videoId:w.ytId, label:vcAuthor(w)+' · '+w.label,
+        workout:w.id+' · '+vcAuthor(w)+' · '+w.label, coach:vcCoachId(w), coachName:vcAuthor(w),
+        min:w.min||20, intensity:smIntensityOfVideo(w), level:w.level||'Tutti i livelli',
+        focus:w.focus||'', color:w.color||vcCoach(vcCoachId(w)).color,
+        giorno:d.giorno, intensita:smIntensityOfVideo(w)===3?'Alta':smIntensityOfVideo(w)===1?'Leggera':'Media',
+        motivo:d.motivo||'Scelto da Gemini AI', _isRest:false
+      };
+    });
+    var weekDays = SM_DAYS_IT.map(function(g){
+      return byDay[g] || {giorno:g,label:'Riposo / recupero attivo',workout:'Riposo',intensita:'Recupero',motivo:'Recupero',_isRest:true,color:'#64748b'};
+    });
+    if(!SM_STATE.planWeeks) smGenerateLocal(true);
+    SM_STATE.planWeeks[SM_STATE.activeWeek||0] = {days:weekDays, isDeload:false, used:[]};
+    SM_STATE.loadingAI = false;
+    smSave();
+    showToast('✨ Piano aggiornato con Gemini AI!','ok',2400);
+    render();
+  }catch(e){
+    SM_STATE.loadingAI = false;
+    SM_STATE.aiError = 'Gemini non raggiungibile ('+e.message+'). Usato il motore locale.';
+    smGenerateLocal(true);
+    render();
+  }
+}
+
+function openSmartBuilder(){
+  if(!SM_STATE.planWeeks) smGenerateLocal(true);
+  state.tab = 'smart-builder';
+  render();
+  window.scrollTo(0,0);
+}
+
+function smHomeBannerHTML(){
+  var active = FORGE_AI_RESULT && FORGE_AI_RESULT._smartMix;
+  return '<button onclick="openSmartBuilder()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 mb-4 text-left active:scale-[0.99]" style="border-radius:12px;background:rgba(167,139,250,0.09);border:1px solid rgba(167,139,250,0.28)">'+
+    '<span class="material-symbols-outlined flex-shrink-0" style="font-size:18px;color:#a78bfa">auto_awesome</span>'+
+    '<span class="flex-1 min-w-0 font-label text-[12px] text-gray-200 truncate">'+(active?('Piano Mix AI · '+escapeHtml(FORGE_AI_RESULT.settimana||'')+' · '+escapeHtml((FORGE_AI_RESULT.obiettivi||[])[0]||'')):'Crea il tuo Piano Mix AI (LeoMoves + KB + Mobilità)')+'</span>'+
+    '<span class="material-symbols-outlined text-gray-400" style="font-size:18px">chevron_right</span></button>';
+}
+
+function vcAiQueueHTML(curId){
+  var arr = (FORGE_AI_RESULT && FORGE_AI_RESULT.piano_settimana) ? FORGE_AI_RESULT.piano_settimana.filter(function(x){ return x.lmId && x.lmId !== curId; }).slice(0,3) : [];
+  if(!arr.length) return '';
+  return '<div class="pt-2">'+
+    '<div class="flex items-center justify-between mb-2"><p class="font-label text-[11px] uppercase tracking-widest text-gray-400">Prossimi nel tuo Piano AI</p>'+
+    '<button onclick="openSmartBuilder()" class="font-label text-[12px]" style="color:#a78bfa">Modifica ›</button></div>'+
+    arr.map(function(x){
+      var w = getLmById(x.lmId); if(!w) return '';
+      return '<div onclick="openLmDetail(\''+w.id+'\')" class="flex items-center gap-3 p-2 mb-2 cursor-pointer active:scale-[0.99]" style="border-radius:12px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+
+        '<img src="https://i.ytimg.com/vi/'+w.ytId+'/mqdefault.jpg" alt="" loading="lazy" style="width:76px;height:46px;object-fit:cover;border-radius:7px;flex-shrink:0"/>'+
+        '<div class="flex-1 min-w-0"><p class="font-headline text-sm leading-tight truncate">'+escapeHtml(vcAuthor(w)+' · '+w.label)+'</p>'+
+        '<p class="font-label text-[11px] text-gray-400 mt-0.5">'+escapeHtml(x.giorno)+' · '+(w.min||20)+'\'</p></div>'+
+        '<span class="material-symbols-outlined text-gray-500" style="font-size:18px">chevron_right</span></div>';
+    }).join('')+
+  '</div>';
+}
+
+function renderSmartBuilder(){
+  if(!SM_STATE.planWeeks) smGenerateLocal(true);
+  var wIdx = Math.min(SM_STATE.activeWeek||0, SM_STATE.planWeeks.length-1);
+  var wk = SM_STATE.planWeeks[wIdx];
+  var gKey = ''; try{ gKey = localStorage.getItem(SM_GEMINI_KEY)||''; }catch(e){}
+  var hasHardConsec = false;
+  for(var i=1;i<wk.days.length;i++){
+    if(!wk.days[i]._isRest && !wk.days[i-1]._isRest && wk.days[i].intensity===3 && wk.days[i-1].intensity===3) hasHardConsec = true;
+  }
+  return '<div class="screen bg-background page-pad">'+
+    '<main class="px-5 pt-3 pb-24">'+
+      '<div class="flex items-center gap-3 mb-4">'+
+        '<button onclick="goHome()" class="w-9 h-9 rounded-full flex items-center justify-center" style="background:rgba(255,255,255,0.06)"><span class="material-symbols-outlined text-gray-300" style="font-size:20px">arrow_back</span></button>'+
+        '<div class="flex-1 min-w-0"><h1 class="font-headline text-2xl leading-none flex items-center gap-1.5">Generatore Piano AI <span class="material-symbols-outlined" style="font-size:20px;color:#a78bfa">auto_awesome</span></h1></div>'+
+        '<span class="font-label text-[11px] px-2.5 py-1" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+SM_STATE.weeks+' sett.</span>'+
+      '</div>'+
+
+      '<p class="font-label text-[11px] uppercase tracking-widest text-gray-400 mb-2">Preset rapidi</p>'+
+      '<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">'+
+        SM_PRESETS.map(function(p){
+          return '<button onclick="smApplyPreset(\''+p.id+'\')" class="flex-shrink-0 px-3 py-2 font-label text-[12px] active:scale-95" style="border-radius:99px;background:#131B27;border:1px solid rgba(255,255,255,0.1);color:#e1e2e7">'+escapeHtml(p.label)+'</button>';
+        }).join('')+
+      '</div>'+
+
+      '<p class="font-label text-[11px] uppercase tracking-widest text-gray-400 mb-2">Obiettivo principale</p>'+
+      '<div class="flex flex-wrap gap-2 mb-4">'+
+        SM_GOALS.map(function(g){
+          var sel = SM_STATE.goal===g.id;
+          return '<button onclick="smSetGoal(\''+g.id+'\')" class="flex items-center gap-1.5 px-3 py-2 font-label text-[12px] active:scale-95" style="border-radius:99px;border:1px solid '+(sel?g.color:'rgba(255,255,255,0.12)')+';background:'+(sel?g.color+'20':'#131B27')+';color:'+(sel?g.color:'#cbd5e1')+'">'+
+            '<span class="material-symbols-outlined" style="font-size:15px">'+g.icon+'</span>'+g.label+'</button>';
+        }).join('')+
+      '</div>'+
+
+      '<div class="grid grid-cols-2 gap-3 p-4 mb-4" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+
+        '<div><p class="font-label text-[11px] text-gray-400">Frequenza</p><p class="font-headline text-2xl leading-tight mt-0.5">'+smSlotSum()+' <span class="font-label text-xs text-gray-400">gg / sett</span></p></div>'+
+        '<div><div class="flex justify-between items-baseline"><p class="font-label text-[11px] text-gray-400">Durata media</p><p class="font-headline text-lg" style="color:#c8f169">'+SM_STATE.targetMin+'\'</p></div>'+
+          '<input type="range" min="10" max="40" step="5" value="'+SM_STATE.targetMin+'" oninput="smSetMin(this.value)" class="w-full mt-2 accent-lime-400"/></div>'+
+      '</div>'+
+
+      '<div class="p-4 mb-4" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+
+        '<div class="flex items-center justify-between mb-3"><p class="font-headline text-base">Mix Coach & Programmi</p><span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+smSlotSum()+' / 7 gg</span></div>'+
+        '<div class="space-y-2.5">'+
+        SM_SOURCES.map(function(s){
+          var cnt = +SM_STATE.slots[s.id]||0;
+          return '<div class="flex items-center gap-2.5">'+
+            '<span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:'+s.color+'"></span>'+
+            '<div class="flex-1 min-w-0"><p class="font-label text-[13px] text-gray-200 leading-tight">'+s.label+'</p><p class="font-label text-[11px] text-gray-500">'+s.hint+'</p></div>'+
+            '<div class="flex items-center gap-2">'+
+              '<button onclick="smAdjSlot(\''+s.id+'\',-1)" class="w-8 h-8 rounded-full flex items-center justify-center font-headline text-lg" style="background:rgba(255,255,255,0.06);color:#e1e2e7">−</button>'+
+              '<span class="font-headline text-base w-8 text-center" style="color:'+(cnt?s.color:'#64748b')+'">'+cnt+'</span>'+
+              '<button onclick="smAdjSlot(\''+s.id+'\',1)" class="w-8 h-8 rounded-full flex items-center justify-center font-headline text-lg" style="background:rgba(255,255,255,0.06);color:#e1e2e7">+</button>'+
+            '</div></div>';
+        }).join('')+
+        '</div>'+
+      '</div>'+
+
+      '<div class="flex items-center justify-between mb-2">'+
+        '<p class="font-label text-[11px] uppercase tracking-widest text-gray-400">Anteprima Settimana</p>'+
+        '<span class="font-label text-[11px]" style="color:'+(hasHardConsec?'#f5b971':'#22c55e')+'">'+(hasHardConsec?'Attenzione: giorni intensi vicini':'Nessun giorno intenso consecutivo ✓')+'</span>'+
+      '</div>'+
+      '<div class="flex gap-1.5 mb-3">'+
+        SM_STATE.planWeeks.map(function(w,i){
+          var act = i===wIdx;
+          return '<button onclick="smSetWeek('+i+')" class="flex-1 py-1.5 font-label text-[11px]" style="border-radius:8px;border:1px solid '+(act?'#c8f169':'rgba(255,255,255,0.1)')+';background:'+(act?'rgba(200,241,105,0.12)':'#131B27')+';color:'+(act?'#c8f169':'#9aa3b2')+'">S'+(i+1)+(w.isDeload?' ↓':'')+'</button>';
+        }).join('')+
+      '</div>'+
+      '<div class="space-y-2 mb-5">'+
+        wk.days.map(function(d,di){
+          return '<div class="flex items-center gap-3 p-3" style="border-radius:12px;background:#131B27;border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+(d._isRest?'rgba(255,255,255,0.12)':(d.color||'#c8f169'))+'">'+
+            '<div class="w-10 flex-shrink-0"><p class="font-label text-[11px] uppercase text-gray-400">'+SM_DAYS_SHORT[di]+'</p></div>'+
+            '<div class="flex-1 min-w-0">'+
+              '<p class="font-headline text-sm leading-tight truncate '+(d._isRest?'text-gray-500':'')+'">'+escapeHtml(d.label)+'</p>'+
+              '<p class="font-label text-[11px] text-gray-400 mt-0.5 truncate">'+escapeHtml(d.intensita||'')+(d.min?' · '+d.min+'\'':'')+'</p>'+
+            '</div>'+
+            (d._isRest?'':'<button onclick="smSwapDay('+wIdx+','+di+')" class="w-9 h-9 rounded-full flex items-center justify-center active:scale-90" style="background:rgba(255,255,255,0.06)"><span class="material-symbols-outlined text-gray-300" style="font-size:18px">sync</span></button>')+
+          '</div>';
+        }).join('')+
+      '</div>'+
+
+      '<details class="p-4 mb-5" style="border-radius:14px;background:#131B27;border:1px solid rgba(167,139,250,0.28)">'+
+        '<summary class="font-headline text-sm flex items-center gap-2 cursor-pointer" style="color:#a78bfa"><span class="material-symbols-outlined" style="font-size:18px">psychology</span>Personalizza con Gemini AI (opzionale)</summary>'+
+        '<div class="mt-3 space-y-2.5">'+
+          '<p class="font-label text-[11px] text-gray-400 leading-snug">Usa una tua Gemini API Key (salvata solo sul telefono). In assenza o offline il generatore locale funziona comunque al 100%.</p>'+
+          '<input type="password" placeholder="Incolla Gemini API Key..." value="'+escapeHtml(gKey)+'" onchange="smSaveGeminiKey(this.value)" class="log-input w-full" style="font-size:13px"/>'+
+          '<textarea rows="2" placeholder="Es: spalla affaticata, questa settimana 3 LeoMoves da 20\' focus gambe e mobilità" oninput="smSetPrompt(this.value)" class="log-input w-full" style="font-size:13px">'+escapeHtml(SM_STATE.prompt||'')+'</textarea>'+
+          (SM_STATE.aiError?'<p class="font-label text-[11px]" style="color:#f5b971">'+escapeHtml(SM_STATE.aiError)+'</p>':'')+
+          '<button onclick="smGenerateWithGemini()" class="w-full py-2.5 font-label text-[12px] active:scale-95" style="border-radius:10px;border:1px solid rgba(167,139,250,0.5);background:rgba(167,139,250,0.14);color:#e9d5ff">'+(SM_STATE.loadingAI?'Generazione in corso...':'✨ Rigenera settimana con Gemini')+'</button>'+
+        '</div>'+
+      '</details>'+
+
+      '<button onclick="smActivatePlan()" class="w-full py-4 font-headline text-lg flex items-center justify-center gap-2 active:scale-95" style="border-radius:12px;background:#c8f169;color:#0A0E14">'+
+        '<span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">bolt</span>Genera & Attiva Piano</button>'+
+    '</main>'+
+  '</div>';
+}
+
+// ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v127";
+var APP_VERSION = "v128";
 var APP_CHANGELOG = [
+  {v:"v128", data:"26/12/2026", items:[
+    "Nuovo Generatore Piano Mix AI in-app: combina LeoMoves, Lebe Stark, Juice & Toya, Strength Side, smoov, Tom Merrick e KB FORGE con distribuzione anti-fatica e progressione 4 settimane",
+    "17 nuovi video YouTube follow-along verificati: 7 LeoMoves (20-25') e 2 nuovi coach Kettlebell (Lebe Stark, Juice & Toya)",
+    "Restyling di Oggi e Video Coach: hero card con anteprima video, banner Piano Mix AI e coda Prossimi nel Piano",
+    "Opzione Gemini AI integrata con API key personale (salvata solo in locale) e fallback automatico sul motore offline",
+    "Bugfix tecnici: bottone Esporta dati AI, AudioContext unificato, WakeLock completo, escaping HTML, backup JSON esteso e rimozione codice duplicato",
+    "PWA offline reale con file manifest.json e sw.js dedicati"
+  ]},
   {v:"v127", data:"15/10/2026", items:[
     "LeoMoves diventa «Video coach»: LeoMoves, Strength Side, smoov Movement, Tom Merrick e Altri (Charlie Follows, Tom Peto)",
     "36 nuovi video da seguire verificati, divisi per tipo (Flow e animale, Forza, Mobilità), più le playlist ufficiali di Strength Side (63) e smoov (47)",
@@ -13986,6 +14502,7 @@ function render(){
   else if(state.tab==="finisher")     app.innerHTML=renderFinisher();
   else if(state.tab==="morning")      app.innerHTML=renderMorning();
   else if(state.tab==="settings")    app.innerHTML=renderSettings();
+  else if(state.tab==="smart-builder") app.innerHTML=renderSmartBuilder();
   else if(state.tab==="ai-plan")      app.innerHTML=renderAIPlan();
   else if(state.tab==="dpu-workout")   app.innerHTML=renderDpuWorkout();
   else if(state.tab==="core7-workout") app.innerHTML=renderCore7Workout();
